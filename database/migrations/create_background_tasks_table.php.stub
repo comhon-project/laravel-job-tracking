@@ -1,0 +1,43 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    /**
+     * Run the migrations.
+     *
+     * @return void
+     */
+    public function up()
+    {
+        Schema::create(config('job-tracking.table_name', 'background_tasks'), function (Blueprint $table) {
+            $table->id();
+            $table->uuid()->unique();
+            $table->string('type');
+            $table->string('status');
+            $table->json('result')->nullable();
+            $table->text('error')->nullable();
+            // nullOnDelete: tasks must be deleted through the app so attached media files are removed too
+            $table->foreignIdFor(config('job-tracking.causer_model'), 'causer_id')->nullable()
+                ->constrained((new (config('job-tracking.causer_model')))->getTable())
+                ->nullOnDelete();
+            $table->timestamp('started_at')->nullable();
+            $table->timestamp('finished_at')->nullable();
+            $table->timestamp('expires_at')->nullable()->index();
+            $table->timestamps();
+        });
+    }
+
+    /**
+     * Reverse the migrations.
+     *
+     * @return void
+     */
+    public function down()
+    {
+        Schema::dropIfExists(config('job-tracking.table_name', 'background_tasks'));
+    }
+};
