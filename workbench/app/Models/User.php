@@ -1,11 +1,11 @@
 <?php
 
-namespace Workbench\App\Models;
+namespace App\Models;
 
+use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
-use Workbench\Database\Factories\UserFactory;
 
 class User extends Authenticatable
 {

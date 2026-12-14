@@ -8,6 +8,7 @@ use Comhon\JobTracking\Enums\BackgroundTaskStatus;
 use Comhon\JobTracking\Jobs\Middleware\TrackBackgroundTask;
 use Comhon\JobTracking\Models\BackgroundTask;
 use DateInterval;
+use Illuminate\Contracts\Queue\Job;
 use Illuminate\Contracts\Queue\ShouldBeUnique;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Queue\Attributes\DebounceFor;
@@ -31,12 +32,13 @@ trait TracksBackgroundTaskTrait
      * Without an authenticated user the task has no causer and is viewable
      * by nobody until causedBy() assigns one.
      */
-    final public static function dispatchWithTracking(...$arguments): PendingBackgroundTaskDispatch
+    final public static function dispatchWithTracking(mixed ...$arguments): PendingBackgroundTaskDispatch
     {
-        $job = new static(...$arguments);
+        // each job has its own constructor, same as Dispatchable::dispatch()
+        $job = new static(...$arguments); // @phpstan-ignore new.static
 
         // a unique or debounced dispatch can be silently dropped, leaving an orphan task
-        if ($job instanceof ShouldBeUnique || static::isDebounced($job)) {
+        if ($job instanceof ShouldBeUnique || self::isDebounced($job)) {
             throw new LogicException(sprintf(
                 '%s cannot be dispatched with tracking: unique and debounced jobs are not supported.',
                 static::class,
@@ -61,7 +63,7 @@ trait TracksBackgroundTaskTrait
     private static function isDebounced(self $job): bool
     {
         // short-circuit: the reader binds a trait that does not exist before Laravel 13.5
-        return class_exists(DebounceFor::class) && static::getDebounceValue($job) !== null;
+        return class_exists(DebounceFor::class) && self::getDebounceValue($job) !== null;
     }
 
     private static function getDebounceValue(self $job): mixed
@@ -91,6 +93,11 @@ trait TracksBackgroundTaskTrait
         return $this->backgroundTask ??= BackgroundTask::find($this->backgroundTaskId);
     }
 
+    final public function getQueueJob(): ?Job
+    {
+        return $this->job;
+    }
+
     public function getBackgroundTaskType(): string
     {
         return Str::kebab(class_basename(static::class));
@@ -107,6 +114,9 @@ trait TracksBackgroundTaskTrait
     /**
      * Re-appends the tracker so it stays the innermost middleware
      * (gates run before the tracking).
+     *
+     * @param  array<int, object>|object  $middleware
+     * @return $this
      */
     final public function through($middleware)
     {

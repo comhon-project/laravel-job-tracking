@@ -27,6 +27,9 @@ class BackgroundTaskFactory extends Factory
         ];
     }
 
+    /**
+     * @param  array<array-key, mixed>|null  $result
+     */
     public function completed(?array $result = null): static
     {
         return $this->state([

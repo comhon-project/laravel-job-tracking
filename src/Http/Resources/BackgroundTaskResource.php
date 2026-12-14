@@ -2,16 +2,20 @@
 
 namespace Comhon\JobTracking\Http\Resources;
 
+use Comhon\JobTracking\Models\BackgroundTask;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
+/**
+ * @mixin BackgroundTask
+ */
 class BackgroundTaskResource extends JsonResource
 {
     /**
      * Transform the resource into an array.
      *
      * @param  Request  $request
-     * @return array
+     * @return array<string, mixed>
      */
     public function toArray($request)
     {

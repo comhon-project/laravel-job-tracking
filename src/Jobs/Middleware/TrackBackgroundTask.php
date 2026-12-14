@@ -33,21 +33,21 @@ class TrackBackgroundTask
 
         // a released job will run again later: neither completed nor failed,
         // but its drafts are dead: the next attempt starts with an empty list
-        if ($job->job?->isReleased()) {
+        if ($job->getQueueJob()?->isReleased()) {
             $this->deleteJobMedia($job);
 
             return $result;
         }
 
         // the job failed itself via $this->fail(): failed() already marked the task
-        if ($job->job?->hasFailed()) {
+        if ($job->getQueueJob()?->hasFailed()) {
             $this->deleteJobMedia($job);
 
             return $result;
         }
 
         // the job discarded itself via $this->delete(): its work was abandoned
-        if ($job->job?->isDeleted()) {
+        if ($job->getQueueJob()?->isDeleted()) {
             $backgroundTask->markCancelled($job->getBackgroundTaskRetention());
             $this->deleteJobMedia($job);
 

@@ -2,6 +2,7 @@
 
 namespace Comhon\JobTracking\Tests;
 
+use App\Models\User;
 use Carbon\CarbonInterval;
 use Comhon\JobTracking\Enums\BackgroundTaskStatus;
 use Comhon\JobTracking\Jobs\Middleware\TrackBackgroundTask;
@@ -41,7 +42,6 @@ use LogicException;
 use RuntimeException;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
 use UnexpectedValueException;
-use Workbench\App\Models\User;
 
 class BackgroundTaskTest extends TestCase
 {
@@ -388,11 +388,24 @@ class BackgroundTaskTest extends TestCase
 
         $this->assertDatabaseCount('background_tasks', 0);
 
-        // a null property disables an inherited attribute: the framework
-        // does not debounce it, so the dispatch must not be blocked
-        DisabledDebounceBackgroundTaskJob::dispatchWithTracking();
+        // whether a null property disables an inherited attribute depends on the
+        // Laravel version (no longer since 13.x): the dispatch must be blocked
+        // exactly when the framework itself debounces the job
+        Queue::fake();
+        $job = new DisabledDebounceBackgroundTaskJob;
+        dispatch($job);
+        $frameworkDebounces = $job->delay !== null;
 
-        $this->assertDatabaseCount('background_tasks', 1);
+        if ($frameworkDebounces) {
+            $this->assertThrows(
+                fn () => DisabledDebounceBackgroundTaskJob::dispatchWithTracking(),
+                LogicException::class,
+            );
+            $this->assertDatabaseCount('background_tasks', 0);
+        } else {
+            DisabledDebounceBackgroundTaskJob::dispatchWithTracking();
+            $this->assertDatabaseCount('background_tasks', 1);
+        }
     }
 
     public function test_job_can_use_trait_and_interface_instead_of_abstract_class()

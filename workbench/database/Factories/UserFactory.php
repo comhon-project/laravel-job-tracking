@@ -1,9 +1,9 @@
 <?php
 
-namespace Workbench\Database\Factories;
+namespace Database\Factories;
 
+use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
-use Workbench\App\Models\User;
 
 class UserFactory extends Factory
 {

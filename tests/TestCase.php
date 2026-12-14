@@ -2,6 +2,7 @@
 
 namespace Comhon\JobTracking\Tests;
 
+use App\Models\User;
 use Comhon\JobTracking\JobTrackingServiceProvider;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
@@ -9,7 +10,6 @@ use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Orchestra\Testbench\TestCase as Orchestra;
 use Spatie\MediaLibrary\MediaLibraryServiceProvider;
-use Workbench\App\Models\User;
 
 class TestCase extends Orchestra
 {

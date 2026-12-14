@@ -20,7 +20,7 @@ class JobTrackingServiceProvider extends PackageServiceProvider
             ->hasMigration('create_background_tasks_table');
     }
 
-    public function packageBooted()
+    public function packageBooted(): void
     {
         if (config('job-tracking.api.active')) {
             $this->loadRoutesFrom(__DIR__.'/../routes/routes.php');

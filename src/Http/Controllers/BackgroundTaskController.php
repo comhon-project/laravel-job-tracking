@@ -7,11 +7,12 @@ use Comhon\JobTracking\Models\BackgroundTask;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 class BackgroundTaskController
 {
-    public function show(BackgroundTask $backgroundTask)
+    public function show(BackgroundTask $backgroundTask): BackgroundTaskResource
     {
         // an expired task must be indistinguishable from a pruned one
         if ($backgroundTask->isExpired()) {
@@ -23,7 +24,7 @@ class BackgroundTaskController
         return new BackgroundTaskResource($backgroundTask->load('media'));
     }
 
-    public function downloadMedia(Request $request, BackgroundTask $backgroundTask, Media $media)
+    public function downloadMedia(Request $request, BackgroundTask $backgroundTask, Media $media): StreamedResponse
     {
         if ($backgroundTask->isExpired()) {
             throw new NotFoundHttpException;
